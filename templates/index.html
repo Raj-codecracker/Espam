@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0c0e14"><title>Mail Sentinel — Email Threat Analysis</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}">
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js" defer></script>
+  <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</head>
+<body>
+  <aside class="sidebar">
+    <a class="brand" href="#overview"><span class="brand-mark">⌁</span><span><b>MAIL SENTINEL</b><small>PERSONAL THREAT DESK</small></span></a>
+    <div class="nav-label">WORKSPACE</div>
+    <nav><a class="nav-link active" href="#overview"><span>▦</span> Overview</a><a class="nav-link" href="#analyzer"><span>⌕</span> Analyze email</a><a class="nav-link" href="#activity"><span>◷</span> Activity log</a><a class="nav-link" href="#models"><span>⌘</span> Model insights</a></nav>
+    <div class="sidebar-bottom"><div class="engine-card"><span class="live-dot"></span><div><b>Local analysis engine</b><small>Models ready · private by design</small></div></div><div class="profile"><div class="avatar">MS</div><div><b>Mail Sentinel</b><small>Learning workspace</small></div><span class="profile-dots">•••</span></div></div>
+  </aside>
+  <main class="main">
+    <header class="topbar"><div class="mobile-brand"><span class="brand-mark">⌁</span> MAIL SENTINEL</div><div class="crumb">Security <span>/</span> Email intelligence</div><div class="top-actions"><span class="today"><i></i> System ready</span><button class="icon-button" id="themeToggle" aria-label="Switch theme" title="Switch theme"><span id="themeGlyph">☼</span></button><button class="avatar small-avatar" aria-label="Profile">MS</button></div></header>
+    <section class="page-heading" id="overview"><div><div class="eyebrow"><span class="eyebrow-line"></span> EMAIL THREAT INTELLIGENCE</div><h1>Good day. <span>Stay one step ahead.</span></h1><p class="subheading">Inspect a message for spam, phishing signals, and suspicious links.</p></div><button class="button secondary" id="sampleButton"><span>✦</span> Load sample email</button></section>
+    <section class="stat-grid" aria-label="Dashboard summary">
+      <article class="stat-card"><div class="stat-top"><span>Total analyzed</span><span class="stat-icon blue">▤</span></div><div class="stat-value" id="totalCount">0</div><div class="stat-foot"><span class="blue-text">Your session</span><span> messages checked</span></div><div class="sparkline blue-spark">⌁</div></article>
+      <article class="stat-card"><div class="stat-top"><span>Spam detected</span><span class="stat-icon red">⌁</span></div><div class="stat-value" id="spamCount">0</div><div class="stat-foot"><span class="red-text" id="spamRate">0%</span><span> of analyzed emails</span></div><div class="sparkline red-spark">⌁</div></article>
+      <article class="stat-card"><div class="stat-top"><span>Legitimate</span><span class="stat-icon green">✓</span></div><div class="stat-value" id="hamCount">0</div><div class="stat-foot"><span class="green-text">Looks clear</span><span> after analysis</span></div><div class="sparkline green-spark">⌁</div></article>
+      <article class="stat-card model-stat"><div class="stat-top"><span>Best model accuracy</span><span class="stat-icon violet">✳</span></div><div class="stat-value" id="bestAccuracy">—<small>%</small></div><div class="stat-foot"><span class="violet-text" id="bestModel">Loading model scores</span></div><div class="accuracy-ring"><span></span></div></article>
+    </section>
+    <section class="work-grid">
+      <article class="panel analyzer-panel" id="analyzer">
+        <div class="panel-heading"><div><div class="eyebrow compact">MESSAGE INSPECTION</div><h2>Analyze an email</h2><p>Paste a message or bring in an email file or screenshot.</p></div><span class="secure-pill"><span>⌑</span> PRIVATE</span></div>
+        <div class="field-label-row"><label for="senderInput">SENDER ADDRESS <span>OPTIONAL</span></label><span class="field-hint">Used for domain risk checks</span></div>
+        <input id="senderInput" class="sender-input" type="email" placeholder="name@example.com" autocomplete="off">
+        <div class="field-label-row content-label"><label for="emailText">EMAIL CONTENT</label><span id="charCount">0 / 30,000</span></div>
+        <div class="text-wrap"><textarea id="emailText" maxlength="30000" placeholder="Paste the email text here. Include the subject, sender, and links for a more complete analysis…"></textarea><div class="text-tools"><span>⌘ &nbsp; Your content stays in this session</span><button id="clearText" class="text-action">Clear</button></div></div>
+        <div class="upload-row"><label class="upload-tile" for="emailFile"><span class="upload-icon">↥</span><span><b>Upload email</b><small>.eml or .txt file</small></span><input type="file" id="emailFile" accept=".eml,.txt,text/plain,message/rfc822"></label><label class="upload-tile" for="imageFile"><span class="upload-icon image-icon">▧</span><span><b>Upload screenshot</b><small>Image · OCR in browser</small></span><input type="file" id="imageFile" accept="image/png,image/jpeg,image/webp,image/bmp"></label></div>
+        <div class="upload-status" id="uploadStatus" aria-live="polite"></div>
+        <button id="analyzeButton" class="button primary analyze-button"><span>⌕</span> Analyze email <span class="button-arrow">→</span></button>
+        <div class="privacy-note"><span>◈</span> Email content is analyzed by this app and is not saved on the server.</div>
+      </article>
+      <article class="panel result-panel" id="resultPanel">
+        <div class="panel-heading result-heading"><div><div class="eyebrow compact">ANALYSIS REPORT</div><h2>Threat assessment</h2></div><span class="result-state" id="resultState"><i></i> AWAITING INPUT</span></div>
+        <div class="empty-result" id="emptyResult"><div class="empty-orbit"><span class="orbit-dot"></span><span class="orbit-core">⌁</span><span class="orbit-ring"></span></div><h3>Ready when you are</h3><p>Your email analysis will appear here with a clear verdict, risk indicators, and a confidence score.</p><div class="empty-features"><span>◈ Spam detection</span><span>↗ Link inspection</span><span>⌑ Sender signals</span></div></div>
+        <div class="analysis-result hidden" id="analysisResult">
+          <div class="verdict-row"><div><span class="result-caption">CLASSIFICATION</span><div class="verdict" id="verdict">—</div></div><div class="probability"><div class="result-caption">SPAM PROBABILITY</div><b id="probabilityValue">—%</b></div></div>
+          <div class="probability-track"><span id="probabilityBar"></span></div>
+          <div class="risk-score-row"><div><span class="result-caption">COMPOSITE RISK SCORE</span><div class="risk-label"><b id="riskValue">—</b><span id="riskLevel" class="risk-badge">— RISK</span></div></div><div class="risk-gauge"><span id="riskGauge"></span></div></div>
+          <div class="result-divider"></div><div class="result-caption signals-title">WHY THIS EMAIL WAS FLAGGED</div><div class="reason-list" id="reasonList"></div>
+          <div class="indicator-grid"><div class="indicator"><span>LINKS FOUND</span><b id="urlCount">0</b></div><div class="indicator"><span>KEYWORDS</span><b id="keywordCount">0</b></div><div class="indicator"><span>MODEL</span><b class="model-name" id="modelName">—</b></div></div>
+          <div class="highlight-box"><div class="highlight-head"><span class="result-caption">CONTENT SIGNALS</span><span class="highlight-legend"><i></i> flagged term</span></div><div class="highlight-content" id="highlightContent"></div></div>
+        </div>
+      </article>
+    </section>
+    <section class="lower-grid">
+      <article class="panel chart-panel" id="models"><div class="panel-heading lower-heading"><div><div class="eyebrow compact">BENCHMARK</div><h2>Model performance</h2></div><span class="muted-label">HELD-OUT TEST SPLIT</span></div><p class="panel-description">Three classic text classifiers compared on the same sample.</p><div id="modelRows" class="model-rows"><div class="loading-row">Loading model metrics…</div></div><div class="chart-footnote">Small educational dataset · illustrative scores only</div></article>
+      <article class="panel distribution-panel"><div class="panel-heading lower-heading"><div><div class="eyebrow compact">YOUR ACTIVITY</div><h2>Classification mix</h2></div><span class="muted-label">THIS BROWSER</span></div><div class="donut-area"><div class="donut" id="donutChart"><div class="donut-center"><b id="donutTotal">0</b><span>ANALYZED</span></div></div><div class="donut-legend"><div><i class="legend-spam"></i><span>Spam</span><b id="legendSpam">0</b></div><div><i class="legend-ham"></i><span>Legitimate</span><b id="legendHam">0</b></div></div></div><p class="chart-footnote">Analysis history is stored in this browser only.</p></article>
+    </section>
+    <section class="panel activity-panel" id="activity"><div class="panel-heading lower-heading"><div><div class="eyebrow compact">RECENT ACTIVITY</div><h2>Classification history</h2></div><div class="activity-actions"><span class="muted-label" id="historyCount">0 RECORDS</span><button class="text-action" id="exportCsv">Export CSV</button><button class="text-action danger-action" id="clearHistory">Clear history</button></div></div><div class="table-scroll"><table><thead><tr><th>CLASSIFICATION</th><th>EMAIL PREVIEW</th><th>RISK</th><th>SPAM PROBABILITY</th><th>TIME</th></tr></thead><tbody id="historyBody"><tr class="no-history"><td colspan="5">Your analyzed emails will show up here.</td></tr></tbody></table></div></section>
+    <footer><span>MAIL SENTINEL <i>·</i> Educational ML project</span><span>Runs on your own server <i>·</i> Use for learning, not security decisions</span></footer>
+  </main>
+  <div class="toast" id="toast" role="status"></div>
+</body>
+</html>
+
